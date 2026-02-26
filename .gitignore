@@ -50,6 +50,9 @@ compile.log
 compile_err.txt
 compile_out.txt
 
+# === 运行时数据 ===
+data/
+
 # === 临时文件 ===
 nul
 null/
