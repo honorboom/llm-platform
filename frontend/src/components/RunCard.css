@@ -1,0 +1,28 @@
+.run-card {
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}
+
+.run-card h4 {
+  margin-top: 12px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.run-card ul {
+  margin-left: 20px;
+  padding: 0;
+  list-style: disc;
+}
+
+.run-card li {
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.run-card :global(.ant-statistic) {
+  text-align: center;
+}

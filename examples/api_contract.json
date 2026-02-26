@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "name": "API 合约测试",
+    "description": "测试用户管理 API 的基本操作",
+    "tags": ["api", "contract"],
+    "version": 1
+  },
+  "data": {
+    "api_base": "/api/v1"
+  },
+  "schemas": {
+    "UserListResponse": {
+      "type": "object",
+      "required": ["data", "total"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "email": { "type": "string" }
+            }
+          }
+        },
+        "total": { "type": "integer" }
+      }
+    },
+    "UserResponse": {
+      "type": "object",
+      "required": ["id", "name", "email"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" }
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 15,
+    "max_seconds": 30,
+    "max_api_calls": 5
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "type": "api.request",
+      "params": {
+        "request": {
+          "method": "GET",
+          "url": "/api/v1/users",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "assert": {
+          "status": 200,
+          "json_schema_ref": "UserListResponse"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "type": "api.request",
+      "params": {
+        "request": {
+          "method": "POST",
+          "url": "/api/v1/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"name\": \"New User\", \"email\": \"newuser@example.com\"}"
+        },
+        "assert": {
+          "status": 201,
+          "json_schema_ref": "UserResponse"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "type": "api.request",
+      "params": {
+        "request": {
+          "method": "GET",
+          "url": "/api/v1/users/1",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "assert": {
+          "status": 200,
+          "json_schema_ref": "UserResponse"
+        }
+      }
+    }
+  ]
+}

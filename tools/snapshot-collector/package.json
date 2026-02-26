@@ -1,0 +1,21 @@
+{
+  "name": "snapshot-collector",
+  "version": "1.0.0",
+  "description": "页面快照采集器 - 独立 Node.js 脚本，支持 iframe/Shadow DOM/认证/虚拟列表",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts"
+  },
+  "dependencies": {
+    "playwright": "^1.40.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "typescript": "^5.3.0",
+    "ts-node": "^10.9.0"
+  }
+}

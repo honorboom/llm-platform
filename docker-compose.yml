@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: test-platform-api
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/test_platform?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 757888
+      SPRING_REDIS_HOST: host.docker.internal
+      SPRING_REDIS_PORT: 6379
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      WORKER_ENABLED: "false"
+    volumes:
+      - artifacts_data:/data/artifacts
+    networks:
+      - test-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: test-platform-worker
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/test_platform?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 757888
+      SPRING_REDIS_HOST: host.docker.internal
+      SPRING_REDIS_PORT: 6379
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      WORKER_ENABLED: "true"
+      WORKER_POLL_INTERVAL: "5000"
+      PLAYWRIGHT_HEADLESS: "true"
+    volumes:
+      - artifacts_data:/data/artifacts
+    networks:
+      - test-network
+    command: java -jar /app/llm-test-platform.jar --spring.profiles.active=worker
+
+volumes:
+  artifacts_data:
+
+networks:
+  test-network:
+    driver: bridge

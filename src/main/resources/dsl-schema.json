@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-testplatform.internal/schemas/dsl/v2",
+  "title": "LLM Test Platform Canonical DSL Schema v2",
+  "description": "由 PlanIrCompiler 编译生成的规范化测试 DSL，不允许额外字段",
+  "type": "object",
+  "required": ["schema_version", "kind", "metadata", "testcase"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "kind": {
+      "enum": ["TestCase", "TestPipeline"]
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "project_id": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 30 },
+          "maxItems": 10
+        },
+        "version": { "type": "integer", "minimum": 1 },
+        "parent_version": { "type": "integer" },
+        "prompt_hash": { "type": "string" },
+        "model_config": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": { "type": "string" },
+            "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+            "seed": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "testcase": {
+      "type": "object",
+      "required": ["name", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "config": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "base_url": { "type": "string" },
+            "timeout_ms": { "type": "integer", "minimum": 1000, "maximum": 180000, "default": 30000 },
+            "locale": { "type": "string" },
+            "timezone": { "type": "string" },
+            "trace_enabled": { "type": "boolean", "default": true },
+            "screenshot_on_failure": { "type": "boolean", "default": true },
+            "screenshot_on_every_step": { "type": "boolean", "default": false }
+          }
+        },
+        "data": { "type": "object" },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "enum": ["page_loaded", "auth_valid", "environment_ready"] },
+              "description": { "type": "string" },
+              "params": { "type": "object" }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["id", "action"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^s[0-9]+$" },
+              "action": {
+                "enum": ["navigate", "fill", "click", "select", "hover", "press", "wait", "assert", "screenshot", "upload"]
+              },
+              "description": { "type": "string", "maxLength": 200 },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "element_ref": { "type": "string", "pattern": "^el_[a-z0-9_]+$" },
+                  "snapshot_ref": { "type": "string" },
+                  "api_ref": { "type": "string" },
+                  "url": { "type": "string" },
+                  "selector": { "type": "string", "description": "向下兼容：当无 element_ref 时使用的原始选择器" }
+                }
+              },
+              "value": { "type": "string" },
+              "key": { "type": "string" },
+              "wait": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["networkidle", "load", "domcontentloaded", "element_visible", "element_hidden", "navigation"] },
+                  "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000, "default": 10000 },
+                  "url_contains": { "type": "string" }
+                }
+              },
+              "inline_assertions": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/assertion" }
+              }
+            }
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/assertion" }
+        },
+        "postconditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "enum": ["cleanup_session", "database_verify"] },
+              "description": { "type": "string" },
+              "params": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "assertion": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^a[0-9]+$" },
+        "after_step": { "type": "string", "pattern": "^s[0-9]+$" },
+        "type": {
+          "enum": ["url_contains", "url_equals", "element_visible", "element_hidden", "element_text", "element_count", "api_response"]
+        },
+        "description": { "type": "string", "maxLength": 200 },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "element_ref": { "type": "string", "pattern": "^el_[a-z0-9_]+$" },
+            "snapshot_ref": { "type": "string" },
+            "api_ref": { "type": "string" },
+            "body_path": { "type": "string" }
+          }
+        },
+        "expected": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "integer" },
+            { "type": "boolean" }
+          ]
+        },
+        "match_mode": { "enum": ["exact", "contains", "regex"], "default": "contains" },
+        "operator": { "enum": ["eq", "gt", "lt"], "default": "eq" },
+        "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000 }
+      }
+    }
+  }
+}

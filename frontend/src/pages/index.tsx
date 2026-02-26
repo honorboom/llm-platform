@@ -1,0 +1,13 @@
+// 导出所有页面组件
+export { Dashboard } from './Dashboard'
+export { ProjectsList, ProjectDetail } from './Projects'
+export { TestCasesList, TestCaseEdit } from './TestCases'
+export { RunsList, RunDetail } from './Runs'
+export { SystemWorkers } from './SystemWorkers'
+export { Settings } from './Settings'
+export { Chat } from './Chat'
+export { PageSnapshots } from './PageSnapshots'
+export { ExecutionCenter } from './ExecutionCenter'
+export { RecordingsPage } from './Recordings'
+export { RecordingDetail } from './RecordingDetail'
+export { XMindGenerator } from './XMindGenerator'

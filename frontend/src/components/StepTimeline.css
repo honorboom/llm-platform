@@ -1,0 +1,100 @@
+.step-timeline-container {
+  padding: 16px 0;
+}
+
+.step-timeline-item {
+  padding-bottom: 4px;
+}
+
+.step-timeline-item--failed {
+  /* 失败步骤轻微高亮背景 */
+}
+
+.step-timeline-header {
+  margin-bottom: 4px;
+}
+
+.step-timeline-index {
+  font-weight: 600;
+  color: #595959;
+  font-size: 13px;
+  min-width: 24px;
+}
+
+.step-timeline-duration {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.step-timeline-assertions {
+  color: #52c41a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.step-timeline-assertions--partial {
+  color: #faad14;
+}
+
+.step-timeline-description {
+  color: #595959;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.step-timeline-step-id {
+  color: #bfbfbf;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.step-timeline-error-card {
+  margin-top: 8px;
+  background: #fff2f0;
+  border-color: #ffccc7;
+}
+
+.step-timeline-error-title {
+  font-weight: 600;
+  color: #ff4d4f;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.step-timeline-error-message {
+  color: #cf1322;
+  font-size: 12px;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.step-timeline-error-type {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.step-timeline-io {
+  margin-top: 8px;
+}
+
+.step-timeline-io-section {
+  margin-bottom: 6px;
+}
+
+.step-timeline-io-label {
+  font-weight: 500;
+  color: #595959;
+  font-size: 12px;
+}
+
+.step-timeline-io-content {
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 11px;
+  max-height: 150px;
+  overflow: auto;
+  margin-top: 2px;
+}

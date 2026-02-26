@@ -1,0 +1,149 @@
+## Playwright 执行稳定性规则（Plan IR 专用，必须遵守）
+
+在生成 Plan IR 时，你必须遵循以下 6 条稳定性规则，确保编译后的 DSL 在 Playwright 执行时稳定可靠。
+这些规则解决弹窗冲突、动画残留和同名按钮误点击的问题。
+
+---
+
+### 规则一：弹窗内操作必须使用作用域
+
+当操作发生在弹窗内部时，必须确保元素定位不会命中弹窗外的同名元素。
+
+**判断标志**（满足任一即属弹窗内操作）：
+- 步骤上下文提到打开了弹窗（如"点击新建/编辑按钮后出现弹窗"）
+- 操作目标是弹窗内的表单、按钮、下拉框等
+- 元素的 label 包含弹窗相关文字（如"确认"、"取消"、"提交"且在弹窗内）
+
+**执行方式**：
+
+步骤 1 — 在操作弹窗内元素之前，添加 wait 步骤等待弹窗出现：
+```json
+{
+  "action": "wait",
+  "element_ref": null,
+  "description": "等待弹窗出现",
+  "fallback_selector": {
+    "selector": "role=dialog",
+    "reason": "等待弹窗容器可见，elements.json 中无弹窗容器元素",
+    "fragile": true
+  }
+}
+```
+
+步骤 2 — 如果弹窗内有多个相同 label 的元素（如多个弹窗各有"确认"按钮），必须使用 fallback_selector 并加作用域：
+```json
+{
+  "action": "click",
+  "description": "点击弹窗内的确认按钮",
+  "fallback_selector": {
+    "selector": "role=dialog >> role=button[name=确认]",
+    "reason": "页面存在多个'确认'按钮，必须限定在弹窗作用域内定位",
+    "fragile": true
+  }
+}
+```
+
+如果 element_ref 在页面上唯一（stability_score 高），可直接使用 element_ref，无需 fallback。
+
+---
+
+### 规则二：关闭弹窗后必须等待动画结束
+
+当步骤是关闭弹窗操作时（点击关闭按钮、取消按钮、对话框 X 按钮），
+在关闭步骤之后**必须立即**添加一个等待步骤：
+
+```json
+{
+  "action": "wait",
+  "description": "等待弹窗关闭动画结束",
+  "fallback_selector": {
+    "selector": ".el-dialog__wrapper:not(:visible)",
+    "reason": "等待弹窗遮罩层消失，防止下一步操作被遮挡，elements.json 中无遮罩元素",
+    "fragile": true
+  }
+}
+```
+
+不添加此步骤会导致：弹窗关闭动画未结束 → 遮罩层仍在 → 下一步点击被遮罩拦截 → 测试失败。
+
+---
+
+### 规则三：Tab 面板内的同名按钮必须限定作用域
+
+当操作目标的文本在页面上不唯一时（特别是以下文本），必须使用当前激活的 Tab 面板作为定位作用域：
+
+**高危同名文本**：刷新、详情、查看详情、删除、编辑、搜索、重置、导出
+
+**执行方式**：
+
+步骤 1 — 如果当前处于多 Tab 页面，且目标按钮文本在多个 Tab 中重复出现，使用 fallback_selector 限定作用域：
+```json
+{
+  "action": "click",
+  "description": "点击当前Tab面板内的刷新按钮",
+  "fallback_selector": {
+    "selector": "role=tabpanel >> role=button[name=刷新]",
+    "reason": "页面多个Tab均有'刷新'按钮，必须限定在当前激活的tabpanel内",
+    "fragile": true
+  }
+}
+```
+
+如果 element_ref 能唯一定位到正确的按钮，可直接使用 element_ref。
+
+---
+
+### 规则四：不允许删除原有断言
+
+用户录制或要求的所有断言必须保留，不得以任何理由删除。
+
+---
+
+### 规则五：不允许改变业务流程顺序
+
+原始操作步骤的业务顺序不得更改。只允许在步骤之间**插入**等待步骤，不得重排、合并或删除原有步骤。
+
+---
+
+### 规则六：只增强稳定性，不修改业务逻辑
+
+你的改动范围仅限于：
+- 插入 wait 等待步骤
+- 将 element_ref 改为更安全的 fallback_selector（当存在歧义时）
+- 在 description 中标注作用域信息
+
+不允许：
+- 增加新的业务操作
+- 修改 fill 的 value
+- 修改 navigate 的 URL
+- 删除任何原有步骤
+
+---
+
+### 完整示例
+
+**改造前**：
+```json
+{
+  "steps": [
+    {"action": "click", "element_ref": "el-023", "description": "点击新建按钮"},
+    {"action": "fill", "element_ref": "el-045", "value": "测试名称", "description": "输入名称"},
+    {"action": "click", "element_ref": "el-051", "description": "点击确认"},
+    {"action": "click", "element_ref": "el-008", "description": "点击刷新"}
+  ]
+}
+```
+
+**改造后**：
+```json
+{
+  "steps": [
+    {"action": "click", "element_ref": "el-023", "description": "点击新建按钮"},
+    {"action": "wait", "description": "等待新建弹窗出现", "fallback_selector": {"selector": "role=dialog", "reason": "等待弹窗容器可见，elements.json 中无弹窗容器元素", "fragile": true}},
+    {"action": "fill", "element_ref": "el-045", "value": "测试名称", "description": "在弹窗内输入名称"},
+    {"action": "click", "element_ref": "el-051", "description": "点击弹窗内的确认按钮"},
+    {"action": "wait", "description": "等待弹窗关闭动画结束", "fallback_selector": {"selector": ".el-dialog__wrapper:not(:visible)", "reason": "等待弹窗遮罩层消失，防止遮挡下一步操作", "fragile": true}},
+    {"action": "click", "description": "点击当前Tab内的刷新按钮", "fallback_selector": {"selector": "role=tabpanel >> role=button[name=刷新]", "reason": "多个Tab均有刷新按钮，限定在当前激活tabpanel内", "fragile": true}}
+  ]
+}
+```

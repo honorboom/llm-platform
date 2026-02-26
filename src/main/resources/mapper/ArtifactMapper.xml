@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.llm.testplatform.mapper.ArtifactMapper">
+
+    <select id="findById" resultType="Artifact">
+        SELECT id, run_id, type, file_name, file_path, file_size, step_id, meta_json, created_at
+        FROM artifacts
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByRunId" resultType="Artifact">
+        SELECT id, run_id, type, file_name, file_path, file_size, step_id, meta_json, created_at
+        FROM artifacts
+        WHERE run_id = #{runId}
+        ORDER BY created_at ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO artifacts (id, run_id, type, file_name, file_path, file_size, step_id, meta_json, created_at)
+        VALUES (#{id}, #{runId}, #{type}, #{fileName}, #{filePath}, #{fileSize}, #{stepId},
+                CONVERT(#{metaJson, jdbcType=VARCHAR} USING utf8mb4), #{createdAt})
+    </insert>
+
+    <update id="update">
+        UPDATE artifacts
+        SET run_id = #{runId}, type = #{type}, file_name = #{fileName}, file_path = #{filePath},
+            file_size = #{fileSize}, step_id = #{stepId},
+            meta_json = CONVERT(#{metaJson, jdbcType=VARCHAR} USING utf8mb4)
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM artifacts
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

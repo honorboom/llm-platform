@@ -1,0 +1,356 @@
+/* SnapshotManager 样式 */
+
+.snapshot-manager-container {
+  padding: 20px;
+  background: #fff;
+  min-height: 100vh;
+}
+
+.snapshot-header {
+  margin-bottom: 20px;
+}
+
+.snapshot-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.snapshot-input-section {
+  background: #fafafa;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.snapshot-input-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  color: #000;
+}
+
+.snapshot-input-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.snapshot-input-wrapper input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.snapshot-input-wrapper input:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.snapshot-input-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #999;
+}
+
+.snapshot-list-header {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+.snapshot-list-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.snapshot-table-wrapper {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  overflow: auto;
+}
+
+.snapshot-details {
+  padding: 12px 0;
+}
+
+.snapshot-details-section {
+  margin-bottom: 12px;
+}
+
+.snapshot-details-section strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #000;
+}
+
+.snapshot-details-id {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+  font-size: 12px;
+}
+
+.snapshot-details-id code {
+  background: #f0f0f0;
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-family: monospace;
+}
+
+.snapshot-collapse {
+  font-size: 14px;
+}
+
+.snapshot-table-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+}
+
+.snapshot-elements-table,
+.snapshot-links-table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.snapshot-elements-table thead,
+.snapshot-links-table thead {
+  background: #fafafa;
+  border-bottom: 1px solid #ddd;
+}
+
+.snapshot-elements-table th,
+.snapshot-links-table th {
+  padding: 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #000;
+}
+
+.snapshot-elements-table tbody tr,
+.snapshot-links-table tbody tr {
+  border-bottom: 1px solid #eee;
+}
+
+.snapshot-elements-table td,
+.snapshot-links-table td {
+  padding: 8px;
+}
+
+.snapshot-elements-table tbody tr:hover,
+.snapshot-links-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.snapshot-element-id {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #e6f7ff;
+  color: #1890ff;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.snapshot-element-type {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #f6ffed;
+  color: #52c41a;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.snapshot-selector-code {
+  background: #f0f0f0;
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.snapshot-form-item {
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #fafafa;
+  border-radius: 2px;
+}
+
+.snapshot-form-item strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #000;
+}
+
+.snapshot-form-selector {
+  background: #fff;
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.snapshot-form-fields {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.snapshot-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.snapshot-action-btn {
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: #1890ff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.snapshot-action-btn:hover {
+  color: #40a9ff;
+}
+
+.snapshot-action-btn-danger {
+  color: #ff4d4f;
+}
+
+.snapshot-action-btn-danger:hover {
+  color: #ff7875;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .snapshot-input-wrapper {
+    flex-direction: column;
+  }
+
+  .snapshot-elements-table,
+  .snapshot-links-table {
+    font-size: 11px;
+  }
+
+  .snapshot-elements-table th,
+  .snapshot-elements-table td,
+  .snapshot-links-table th,
+  .snapshot-links-table td {
+    padding: 6px;
+  }
+}
+
+/* AI 分析输出框 */
+.analysis-output-card {
+  background: #f8faff;
+  border: 1px solid #d6e4ff;
+  border-radius: 8px;
+}
+
+.analysis-output-card .ant-card-head {
+  border-bottom: 1px solid #d6e4ff;
+  background: #eef3ff;
+  border-radius: 8px 8px 0 0;
+}
+
+.analysis-output-card .ant-card-head-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1890ff;
+}
+
+.analysis-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+}
+
+.analysis-content {
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 4px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #333;
+}
+
+.analysis-content .md-p {
+  margin: 8px 0;
+}
+
+.analysis-content .md-ul,
+.analysis-content .md-ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.analysis-content .md-li {
+  margin: 4px 0;
+}
+
+.analysis-content .md-code-inline {
+  background: #e6f7ff;
+  color: #1890ff;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+}
+
+.analysis-content .md-code-block {
+  display: block;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+  overflow-x: auto;
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+
+.analysis-content .md-blockquote {
+  border-left: 3px solid #1890ff;
+  margin: 8px 0;
+  padding: 4px 12px;
+  color: #666;
+  background: #f0f5ff;
+  border-radius: 0 4px 4px 0;
+}
+
+.analysis-content h1,
+.analysis-content h2,
+.analysis-content h3,
+.analysis-content h4 {
+  color: #1a1a1a;
+  margin: 16px 0 8px 0;
+  font-weight: 600;
+}
+
+.analysis-content h1 { font-size: 20px; }
+.analysis-content h2 { font-size: 17px; }
+.analysis-content h3 { font-size: 15px; }
+.analysis-content h4 { font-size: 14px; }
+
+.analysis-content strong {
+  color: #1a1a1a;
+}

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "name": "登录烟雾测试",
+    "description": "测试登录功能的基本流程",
+    "tags": ["smoke", "login"],
+    "version": 1
+  },
+  "data": {
+    "user": "testuser@example.com",
+    "password": "test123"
+  },
+  "schemas": {
+    "LoginResponse": {
+      "type": "object",
+      "required": ["token", "user"],
+      "properties": {
+        "token": { "type": "string" },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "email": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 20,
+    "max_seconds": 60,
+    "max_api_calls": 10
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "type": "ui.goto",
+      "params": {
+        "url": "/login"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "ui.expect_visible",
+      "params": {
+        "selector": "text=登录"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "ui.fill",
+      "params": {
+        "selector": "data-testid=email",
+        "value": "{{user}}"
+      }
+    },
+    {
+      "id": "s4",
+      "type": "ui.fill",
+      "params": {
+        "selector": "data-testid=password",
+        "value": "{{password}}"
+      }
+    },
+    {
+      "id": "s5",
+      "type": "ui.click",
+      "params": {
+        "selector": "data-testid=login-button"
+      }
+    },
+    {
+      "id": "s6",
+      "type": "ui.expect_visible",
+      "params": {
+        "selector": "text=仪表盘"
+      }
+    },
+    {
+      "id": "s7",
+      "type": "net.expect_request",
+      "params": {
+        "match": {
+          "url_contains": "/api/login",
+          "method": "POST"
+        },
+        "assert": {
+          "status": 200
+        }
+      }
+    },
+    {
+      "id": "s8",
+      "type": "api.request",
+      "params": {
+        "request": {
+          "method": "GET",
+          "url": "/api/user/me",
+          "auth_from_ui": true
+        },
+        "assert": {
+          "status": 200,
+          "json_schema_ref": "LoginResponse"
+        }
+      }
+    }
+  ]
+}

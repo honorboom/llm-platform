@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.llm.testplatform.mapper.XMindTaskMapper">
+
+    <sql id="allColumns">
+        id, project_id, source_type, status,
+        snapshot_ids, recording_ids, url_list,
+        config_json, custom_requirements,
+        result_json, file_path, file_size,
+        total_modules, total_cases, generation_duration_ms,
+        prompt_hash, error_message,
+        created_at, updated_at
+    </sql>
+
+    <select id="findById" resultType="XMindTask">
+        SELECT <include refid="allColumns"/>
+        FROM xmind_tasks
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByProjectId" resultType="XMindTask">
+        SELECT <include refid="allColumns"/>
+        FROM xmind_tasks
+        WHERE project_id = #{projectId}
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO xmind_tasks (
+            id, project_id, source_type, status,
+            snapshot_ids, recording_ids, url_list,
+            config_json, custom_requirements,
+            result_json, file_path, file_size,
+            total_modules, total_cases, generation_duration_ms,
+            prompt_hash, error_message,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{projectId}, #{sourceType}, #{status},
+            #{snapshotIds}, #{recordingIds}, #{urlList},
+            #{configJson}, #{customRequirements},
+            #{resultJson}, #{filePath}, #{fileSize},
+            #{totalModules}, #{totalCases}, #{generationDurationMs},
+            #{promptHash}, #{errorMessage},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE xmind_tasks SET
+            status = #{status},
+            result_json = #{resultJson},
+            file_path = #{filePath},
+            file_size = #{fileSize},
+            total_modules = #{totalModules},
+            total_cases = #{totalCases},
+            generation_duration_ms = #{generationDurationMs},
+            prompt_hash = #{promptHash},
+            error_message = #{errorMessage},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM xmind_tasks WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,130 @@
+## Playwright 执行稳定性规则（必须遵守）
+
+在生成测试用例 DSL 时，你必须遵循以下 6 条稳定性规则，以确保 Playwright 执行的可靠性。
+这些规则解决的是 Element Plus / Ant Design 等组件库常见的弹窗冲突、动画残留和同名按钮误点击问题。
+
+---
+
+### 规则一：弹窗内操作必须使用作用域选择器
+
+当操作发生在弹窗（.el-dialog / .ant-modal）内部时，所有选择器必须以弹窗容器为作用域前缀，避免全局匹配到页面或其他弹窗中的同名元素。
+
+**判断标志**（满足任一即属弹窗内操作）：
+- 步骤上下文提到打开了弹窗（如"点击新建/编辑按钮后出现弹窗"）
+- 操作目标在弹窗标题下方（如表单填写、下拉选择、弹窗内确认/取消按钮）
+- selector 包含 .el-dialog、dialog、headerbtn
+- 弹窗标题包含"请求信息"、"响应信息"、"新建"、"编辑"等关键字
+
+**执行方式**：
+
+步骤 1 — 在操作弹窗内元素之前，先添加一个 wait 步骤，等待弹窗可见：
+```json
+{"id": "sN", "type": "ui.wait_for", "description": "等待弹窗出现", "parameters": {"selector": "css=.el-dialog__body:visible", "timeout": 5000}}
+```
+
+步骤 2 — 弹窗内的所有操作选择器必须加作用域前缀：
+- 正确：`css=.el-dialog:visible input[placeholder='请输入名称']`
+- 正确：`css=.el-dialog:visible >> text_exact=确认`
+- 正确：`css=.el-dialog:visible .el-form-item >> css=input`
+- 错误：`css=input[placeholder='请输入名称']`（全局查找，命中弹窗外元素）
+- 错误：`text=确认`（命中多个弹窗/页面中的确认按钮）
+
+**如果页面上可能同时存在多个弹窗**（如嵌套弹窗），使用更精确的作用域：
+- `css=.el-dialog:visible:has(.el-dialog__title:text("请求信息")) >> input`
+- 即通过弹窗标题文字来区分不同的弹窗
+
+---
+
+### 规则二：关闭弹窗后必须等待动画结束
+
+当步骤是关闭弹窗操作时（如点击 .el-dialog__headerbtn、点击"取消"、点击"关闭"按钮），
+在关闭步骤之后**必须立即**添加一个等待步骤，确保弹窗关闭动画结束后再执行下一步。
+
+**关闭弹窗的等待步骤**：
+```json
+{"id": "sN", "type": "ui.wait_for", "description": "等待弹窗关闭动画结束", "parameters": {"selector": "css=.el-dialog__wrapper", "state": "hidden", "timeout": 5000}}
+```
+
+**如果是 Ant Design Modal**：
+```json
+{"id": "sN", "type": "ui.wait_for", "description": "等待弹窗关闭动画结束", "parameters": {"selector": "css=.ant-modal-mask", "state": "hidden", "timeout": 5000}}
+```
+
+不添加此步骤会导致：弹窗关闭动画未结束 → 遮罩层仍在 → 下一步点击穿透到遮罩层 → 测试失败。
+
+---
+
+### 规则三：Tab 面板内的同名按钮必须加面板作用域
+
+当选择器的文本在页面上不唯一时（特别是以下文本），必须使用当前激活的 Tab 面板作为作用域：
+
+**高危同名文本列表**：
+- "刷新"、"详情"、"查看详情"、"删除"、"编辑"、"搜索"、"重置"、"导出"
+
+**执行方式**：
+
+步骤 1 — 操作前等待 Tab 面板激活：
+```json
+{"id": "sN", "type": "ui.wait_for", "description": "等待当前Tab面板激活", "parameters": {"selector": "css=.el-tabs__item.is-active"}}
+```
+
+步骤 2 — 使用可见的 Tab 面板作为作用域：
+- 正确：`css=.el-tab-pane:not([style*='display: none']) >> text_exact=刷新`
+- 正确：`css=div[role='tabpanel']:visible >> text_exact=详情`
+- 正确：`css=.el-tab-pane:visible >> css=.el-button:has-text('刷新')`
+- 错误：`text=刷新`（命中所有 Tab 面板中的刷新按钮）
+- 错误：`text_exact=刷新`（仍然全局查找，没有作用域限制）
+
+---
+
+### 规则四：不允许删除原有断言
+
+用户要求的所有断言步骤（ui.expect_visible、ui.expect_text、assert 等）必须保留，不得以任何理由删除。
+
+---
+
+### 规则五：不允许改变业务流程顺序
+
+原始操作步骤的业务顺序不得更改。只允许在步骤之间**插入**等待步骤或作用域辅助步骤，不得重排、合并或删除原有的业务操作步骤。
+
+---
+
+### 规则六：只增强稳定性，不修改业务逻辑
+
+你的改动范围仅限于：
+- 插入 wait 等待步骤
+- 将选择器从全局改为作用域（加前缀）
+- 增加 timeout 参数
+
+不允许：
+- 增加新的业务操作（如额外的点击、填写）
+- 修改 fill 的 value 内容
+- 修改 navigate 的 URL
+- 删除任何原有步骤
+
+---
+
+### 完整示例：弹窗操作的稳定化改造
+
+**改造前（不稳定）**：
+```json
+[
+  {"id": "s5", "type": "ui.click", "description": "点击新建按钮", "parameters": {"selector": "text_exact=新建"}},
+  {"id": "s6", "type": "ui.fill", "description": "输入名称", "parameters": {"selector": "css=input[placeholder='请输入名称']", "value": "测试数据"}},
+  {"id": "s7", "type": "ui.click", "description": "点击确认", "parameters": {"selector": "text_exact=确认"}},
+  {"id": "s8", "type": "ui.click", "description": "点击刷新", "parameters": {"selector": "text=刷新"}}
+]
+```
+
+**改造后（稳定）**：
+```json
+[
+  {"id": "s5", "type": "ui.click", "description": "点击新建按钮", "parameters": {"selector": "text_exact=新建"}},
+  {"id": "s5a", "type": "ui.wait_for", "description": "等待新建弹窗出现", "parameters": {"selector": "css=.el-dialog__body:visible", "timeout": 5000}},
+  {"id": "s6", "type": "ui.fill", "description": "输入名称（弹窗内）", "parameters": {"selector": "css=.el-dialog:visible input[placeholder='请输入名称']", "value": "测试数据"}},
+  {"id": "s7", "type": "ui.click", "description": "点击确认（弹窗内）", "parameters": {"selector": "css=.el-dialog:visible >> text_exact=确认"}},
+  {"id": "s7a", "type": "ui.wait_for", "description": "等待弹窗关闭动画结束", "parameters": {"selector": "css=.el-dialog__wrapper", "state": "hidden", "timeout": 5000}},
+  {"id": "s8a", "type": "ui.wait_for", "description": "等待当前Tab面板激活", "parameters": {"selector": "css=.el-tabs__item.is-active"}},
+  {"id": "s8", "type": "ui.click", "description": "点击刷新（当前Tab内）", "parameters": {"selector": "css=.el-tab-pane:not([style*='display: none']) >> text_exact=刷新"}}
+]
+```

@@ -1,0 +1,55 @@
+# === Java / Maven ===
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# === IDE ===
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === 环境变量 ===
+.env
+.env.local
+.env.*.local
+
+# === Node.js ===
+node_modules/
+dist/
+*.tsbuildinfo
+
+# === 前端构建产物 ===
+frontend/node_modules/
+frontend/dist/
+
+# === 快照采集器构建产物 ===
+tools/snapshot-collector/node_modules/
+tools/snapshot-collector/dist/
+
+# === 测试结果 / 运行时产物 ===
+test-results/
+*.har
+hs_err_pid*.log
+
+# === 构建和编译日志 ===
+build.log
+compile.log
+compile_err.txt
+compile_out.txt
+
+# === 临时文件 ===
+nul
+null/

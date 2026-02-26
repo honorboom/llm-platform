@@ -1,0 +1,128 @@
+.chat-page {
+  display: flex;
+  height: 100%;
+  background-color: #f8fafc;
+  overflow: hidden;
+}
+
+.chat-sidebar {
+  width: 280px;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: white;
+  z-index: 10;
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.02);
+  flex-shrink: 0;
+}
+
+.chat-sidebar.collapsed {
+  width: 64px;
+  align-items: center;
+}
+
+.sidebar-header {
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.chat-sidebar.collapsed .sidebar-header {
+  justify-content: center;
+  padding: 0;
+}
+
+.chat-sidebar > div:nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+}
+
+.chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px;
+  background-color: #f8fafc;
+  gap: 12px;
+}
+
+/* 顶部控制区域 */
+.chat-controls {
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: auto;
+  max-height: 360px;
+}
+
+/* 聊天区域 - 占主要空间 */
+.chat-main > .chat-area {
+  flex: 1;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  min-height: 0;
+}
+
+/* 底部功能区域 */
+.chat-footer {
+  flex: 0 0 auto;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+}
+
+@media (max-width: 768px) {
+  .chat-sidebar {
+    width: 240px;
+  }
+
+  .chat-main {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .chat-controls {
+    max-height: 160px;
+  }
+
+  .chat-footer {
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 576px) {
+  .chat-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    z-index: 1000;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .chat-sidebar.collapsed {
+    width: 0;
+    border-right: none;
+  }
+
+  .chat-main {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .chat-controls {
+    max-height: 140px;
+  }
+
+  .chat-footer {
+    max-height: 200px;
+  }
+}

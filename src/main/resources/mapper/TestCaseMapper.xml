@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.llm.testplatform.mapper.TestCaseMapper">
+
+    <select id="findAll" resultType="TestCase">
+        SELECT id, project_id, name, description, tags, version, dsl_json, created_at, updated_at
+        FROM test_cases
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findById" resultType="TestCase">
+        SELECT id, project_id, name, description, tags, version, dsl_json, created_at, updated_at
+        FROM test_cases
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByProjectId" resultType="TestCase">
+        SELECT id, project_id, name, description, tags, version, dsl_json, created_at, updated_at
+        FROM test_cases
+        WHERE project_id = #{projectId}
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO test_cases (id, project_id, name, description, tags, version, dsl_json, created_at, updated_at)
+        VALUES (#{id}, #{projectId}, #{name}, #{description},
+                CONVERT(#{tags, jdbcType=VARCHAR} USING utf8mb4), #{version},
+                CONVERT(#{dslJson, jdbcType=VARCHAR} USING utf8mb4), #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update">
+        UPDATE test_cases
+        SET name = #{name}, description = #{description},
+            tags = CONVERT(#{tags, jdbcType=VARCHAR} USING utf8mb4), version = #{version},
+            dsl_json = CONVERT(#{dslJson, jdbcType=VARCHAR} USING utf8mb4), updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM test_cases
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

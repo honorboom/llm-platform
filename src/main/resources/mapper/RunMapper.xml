@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.llm.testplatform.mapper.RunMapper">
+
+    <select id="findAll" resultType="Run">
+        SELECT id, project_id, testcase_id, status, result, duration_ms, triggered_by,
+               started_at, ended_at, llm_plan_json, summary_json, budget_used_json, created_at, updated_at
+        FROM runs
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findById" resultType="Run">
+        SELECT id, project_id, testcase_id, status, result, duration_ms, triggered_by,
+               started_at, ended_at, llm_plan_json, summary_json, budget_used_json, created_at, updated_at
+        FROM runs
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByProjectId" resultType="Run">
+        SELECT id, project_id, testcase_id, status, result, duration_ms, triggered_by,
+               started_at, ended_at, llm_plan_json, summary_json, budget_used_json, created_at, updated_at
+        FROM runs
+        WHERE project_id = #{projectId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByStatus" resultType="Run">
+        SELECT id, project_id, testcase_id, status, result, duration_ms, triggered_by,
+               started_at, ended_at, llm_plan_json, summary_json, budget_used_json, created_at, updated_at
+        FROM runs
+        WHERE status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO runs (id, project_id, testcase_id, status, result, duration_ms, triggered_by,
+                         started_at, ended_at, llm_plan_json, summary_json, budget_used_json, created_at, updated_at)
+        VALUES (#{id}, #{projectId}, #{testcaseId}, #{status}, #{result}, #{durationMs}, #{triggeredBy},
+                #{startedAt}, #{endedAt},
+                CONVERT(#{llmPlanJson, jdbcType=VARCHAR} USING utf8mb4),
+                CONVERT(#{summaryJson, jdbcType=VARCHAR} USING utf8mb4),
+                CONVERT(#{budgetUsedJson, jdbcType=VARCHAR} USING utf8mb4),
+                #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update">
+        UPDATE runs
+        SET project_id = #{projectId}, testcase_id = #{testcaseId}, status = #{status},
+            result = #{result}, duration_ms = #{durationMs}, triggered_by = #{triggeredBy},
+            started_at = #{startedAt}, ended_at = #{endedAt},
+            llm_plan_json = CONVERT(#{llmPlanJson, jdbcType=VARCHAR} USING utf8mb4),
+            summary_json = CONVERT(#{summaryJson, jdbcType=VARCHAR} USING utf8mb4),
+            budget_used_json = CONVERT(#{budgetUsedJson, jdbcType=VARCHAR} USING utf8mb4), updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE runs
+        SET status = #{status}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateResult">
+        UPDATE runs
+        SET result = #{result}, summary_json = CONVERT(#{summary, jdbcType=VARCHAR} USING utf8mb4), status = 'DONE', updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM runs
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

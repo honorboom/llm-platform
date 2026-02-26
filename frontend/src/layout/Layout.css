@@ -1,0 +1,18 @@
+.logo {
+  height: 64px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* background: rgba(255, 255, 255, 0.1); */ /* Optional: subtle background */
+  margin: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle divider */
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff; /* White text for dark bg */
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}

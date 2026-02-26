@@ -1,0 +1,86 @@
+{
+  "name": "generate_xmind_testcase_tree",
+  "description": "生成 XMind 格式的测试用例树结构。根据提供的页面快照信息和/或录制操作序列，生成层级化的测试用例思维导图数据。",
+  "input_schema": {
+    "type": "object",
+    "required": ["tree_version", "project_name", "sheets"],
+    "properties": {
+      "tree_version": {
+        "type": "string",
+        "enum": ["1.0"],
+        "description": "用例树版本号，固定为 1.0"
+      },
+      "project_name": {
+        "type": "string",
+        "description": "项目或系统名称"
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "total_modules": { "type": "integer", "description": "总模块/页面数" },
+          "total_cases": { "type": "integer", "description": "总用例（叶子节点）数" },
+          "coverage_analysis": { "type": "string", "description": "覆盖度分析简述" }
+        },
+        "required": ["total_modules", "total_cases"]
+      },
+      "sheets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "XMind Sheet 列表，每个 Sheet 对应一种用例维度（如：功能测试用例 / 业务流程用例）",
+        "items": {
+          "type": "object",
+          "required": ["sheet_name", "root_topic"],
+          "properties": {
+            "sheet_name": {
+              "type": "string",
+              "description": "Sheet 名称，如：功能测试用例、业务流程用例"
+            },
+            "root_topic": {
+              "$ref": "#/$defs/topic"
+            }
+          }
+        }
+      }
+    },
+    "$defs": {
+      "topic": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "节点标题，简洁明确"
+          },
+          "notes": {
+            "type": "string",
+            "description": "备注信息：叶子节点应包含前置条件、测试步骤、预期结果、测试数据"
+          },
+          "labels": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "标签列表，如：P0、P1、P2、正向、反向、边界、安全、冒烟"
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority-1", "priority-2", "priority-3",
+                "flag-red", "flag-green", "flag-blue",
+                "star-red", "star-green", "star-blue",
+                "smiley-smile", "smiley-sad"
+              ]
+            },
+            "description": "XMind 标记图标：priority-1=最高优先级，flag-red=高风险"
+          },
+          "children": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/topic" },
+            "description": "子节点列表"
+          }
+        }
+      }
+    }
+  }
+}

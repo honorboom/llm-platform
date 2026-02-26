@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.llm.testplatform.mapper.RecordingMapper">
+
+    <sql id="allColumns">
+        id, project_id, name, goal, status, target_url,
+        trace_ref, har_ref, manifest_ref, asset_dir,
+        snapshot_ids,
+        plan_ir_ref, test_id, plan_ir_hash,
+        compiler_version, prompt_version, prompt_hash,
+        step_count, duration_ms, harden_duration_ms, error_message,
+        started_at, stopped_at, hardened_at, expires_at, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findById" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByProjectId" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        WHERE project_id = #{projectId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByStatus" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        WHERE status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByTestId" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        WHERE test_id = #{testId}
+    </select>
+
+    <select id="findActiveByProjectId" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        WHERE project_id = #{projectId} AND status = 'RECORDING'
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findExpired" resultType="Recording">
+        SELECT <include refid="allColumns"/>
+        FROM recordings
+        WHERE expires_at &lt; NOW() AND status != 'FAILED'
+        ORDER BY expires_at ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO recordings (
+            id, project_id, name, goal, status, target_url,
+            trace_ref, har_ref, manifest_ref, asset_dir,
+            snapshot_ids,
+            plan_ir_ref, test_id, plan_ir_hash,
+            compiler_version, prompt_version, prompt_hash,
+            step_count, duration_ms, harden_duration_ms, error_message,
+            started_at, stopped_at, hardened_at, expires_at, created_at, updated_at
+        ) VALUES (
+            #{id}, #{projectId}, #{name}, #{goal}, #{status}, #{targetUrl},
+            #{traceRef}, #{harRef}, #{manifestRef}, #{assetDir},
+            CONVERT(#{snapshotIds, jdbcType=VARCHAR} USING utf8mb4),
+            #{planIrRef}, #{testId}, #{planIrHash},
+            #{compilerVersion}, #{promptVersion}, #{promptHash},
+            #{stepCount}, #{durationMs}, #{hardenDurationMs}, #{errorMessage},
+            #{startedAt}, #{stoppedAt}, #{hardenedAt}, #{expiresAt}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE recordings
+        SET project_id = #{projectId}, name = #{name}, goal = #{goal},
+            status = #{status}, target_url = #{targetUrl},
+            trace_ref = #{traceRef}, har_ref = #{harRef},
+            manifest_ref = #{manifestRef}, asset_dir = #{assetDir},
+            snapshot_ids = CONVERT(#{snapshotIds, jdbcType=VARCHAR} USING utf8mb4),
+            plan_ir_ref = #{planIrRef}, test_id = #{testId}, plan_ir_hash = #{planIrHash},
+            compiler_version = #{compilerVersion}, prompt_version = #{promptVersion}, prompt_hash = #{promptHash},
+            step_count = #{stepCount}, duration_ms = #{durationMs},
+            harden_duration_ms = #{hardenDurationMs}, error_message = #{errorMessage},
+            started_at = #{startedAt}, stopped_at = #{stoppedAt},
+            hardened_at = #{hardenedAt}, expires_at = #{expiresAt}, updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE recordings
+        SET status = #{status}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateHardenResult">
+        UPDATE recordings
+        SET status = #{status}, plan_ir_ref = #{planIrRef}, plan_ir_hash = #{planIrHash},
+            test_id = #{testId}, harden_duration_ms = #{hardenDurationMs},
+            hardened_at = NOW(), updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM recordings
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

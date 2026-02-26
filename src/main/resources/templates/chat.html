@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 测试平台 - 智能对话测试生成</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chat-panel {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-bubble {
+            background: #2196F3;
+            color: white;
+            border-bottom-right-radius: 0;
+        }
+
+        .message.assistant .message-bubble {
+            background: #e0e0e0;
+            color: #333;
+            border-bottom-left-radius: 0;
+        }
+
+        .message.error .message-bubble {
+            background: #f44336;
+            color: white;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .message-actions button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background 0.3s;
+        }
+
+        .message-actions button:hover {
+            background: #1976D2;
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            background: white;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .sidebar-panel h3 {
+            font-size: 0.95em;
+            color: #333;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #2196F3;
+            padding-bottom: 8px;
+        }
+
+        .page-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: #f5f5f5;
+            border-radius: 5px;
+            border-left: 3px solid #2196F3;
+            font-size: 0.9em;
+        }
+
+        .page-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .page-item code {
+            display: block;
+            background: white;
+            padding: 4px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            color: #d63384;
+            overflow-x: auto;
+            margin-top: 4px;
+        }
+
+        .elements-list {
+            font-size: 0.85em;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .element-item {
+            padding: 6px;
+            margin: 4px 0;
+            background: #e3f2fd;
+            border-radius: 3px;
+            color: #1565c0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .stat-item {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2196F3;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-panel {
+                height: 400px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .message-bubble {
+                max-width: 90%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI 测试平台</h1>
+            <p>智能对话驱动的测试用例生成与执行</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 左侧：聊天面板 -->
+            <div class="chat-panel">
+                <div class="chat-header">对话助手</div>
+                <div class="messages-area" id="messagesArea"></div>
+                <div class="input-area">
+                    <div class="input-group">
+                        <input type="text" id="messageInput" placeholder="输入测试需求或URL...（如: 请测试登录页面 https://example.com/login）">
+                        <div class="btn-group">
+                            <button id="sendBtn">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：信息面板 -->
+            <div class="sidebar">
+                <!-- 页面信息面板 -->
+                <div class="sidebar-panel">
+                    <h3>📄 已分析页面</h3>
+                    <div id="pagesList" class="pages-list">
+                        <p style="color: #999; font-size: 0.9em;">暂无页面</p>
+                    </div>
+                </div>
+
+                <!-- 快捷操作面板 -->
+                <div class="sidebar-panel">
+                    <h3>⚡ 快捷操作</h3>
+                    <button id="autoSaveBtn" style="width: 100%;">💾 批量保存用例</button>
+                    <button id="clearBtn" style="width: 100%; margin-top: 8px;">🗑️ 清空消息</button>
+                </div>
+
+                <!-- 统计信息面板 -->
+                <div class="sidebar-panel">
+                    <h3>📊 会话统计</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="msgCount">0</div>
+                            <div class="stat-label">总消息数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="pageCount">0</div>
+                            <div class="stat-label">已分析页面</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>💡 提示: 在输入框中提供URL，系统会自动分析页面并在生成的脚本中使用真实选择器</p>
+        </div>
+    </div>
+
+    <script src="/js/chat-client.js"></script>
+    <script>
+        class ChatUIApp {
+            constructor() {
+                this.projectId = 'demo-project-' + Date.now();
+                this.sessionId = null;
+                this.chatService = new ChatService();
+                this.pageService = new PageService();
+                this.messages = [];
+                this.pageContext = null;
+
+                this.init();
+            }
+
+            async init() {
+                try {
+                    // 创建会话
+                    const session = await this.chatService.createSession(
+                        this.projectId,
+                        '对话测试会话',
+                        '通过自然语言生成测试脚本'
+                    );
+                    this.sessionId = session.id;
+
+                    // 绑定事件
+                    document.getElementById('sendBtn').addEventListener('click', () => this.sendMessage());
+                    document.getElementById('autoSaveBtn').addEventListener('click', () => this.autoSaveTestcases());
+                    document.getElementById('clearBtn').addEventListener('click', () => this.clearMessages());
+                    document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            this.sendMessage();
+                        }
+                    });
+
+                    // 显示欢迎消息
+                    this.addMessageToUI('assistant', '👋 你好！我是AI测试助手。请告诉我你想要测试什么，你可以：\n1. 描述测试需求\n2. 提供要测试的URL（会自动分析页面元素）\n3. 请求我生成测试脚本\n\n例如: "请测试登录页面 https://example.com/login"');
+
+                } catch (error) {
+                    this.addMessageToUI('error', '初始化失败: ' + error.message);
+                }
+            }
+
+            async sendMessage() {
+                const input = document.getElementById('messageInput');
+                const message = input.value.trim();
+
+                if (!message) return;
+
+                this.addMessageToUI('user', message);
+                input.value = '';
+                input.focus();
+
+                try {
+                    document.getElementById('sendBtn').disabled = true;
+                    document.getElementById('sendBtn').innerHTML = '<span class="loading"></span>';
+
+                    const result = await this.chatService.sendMessage(this.sessionId, message);
+
+                    this.addMessageToUI('assistant', result.response, result.messageId);
+
+                    if (result.pageContext && result.pageContext.pages.length > 0) {
+                        this.pageContext = result.pageContext;
+                        this.displayPageContext(result.pageContext);
+                    }
+
+                    this.updateStats();
+
+                } catch (error) {
+                    this.addMessageToUI('error', '❌ 错误: ' + error.message);
+                } finally {
+                    document.getElementById('sendBtn').disabled = false;
+                    document.getElementById('sendBtn').innerHTML = '发送';
+                }
+            }
+
+            addMessageToUI(role, content, messageId = null) {
+                const messagesArea = document.getElementById('messagesArea');
+                const msgEl = document.createElement('div');
+                msgEl.className = `message ${role}`;
+                if (messageId) msgEl.dataset.messageId = messageId;
+
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                bubble.textContent = content;
+                msgEl.appendChild(bubble);
+
+                if (role === 'assistant' && messageId) {
+                    const actions = document.createElement('div');
+                    actions.className = 'message-actions';
+                    actions.innerHTML = `
+                        <button onclick="app.saveAsTestcase('${messageId}')">💾 保存用例</button>
+                        <button onclick="app.checkDsl('${messageId}')">✓ 检查DSL</button>
+                    `;
+                    msgEl.appendChild(actions);
+                }
+
+                messagesArea.appendChild(msgEl);
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+
+                this.messages.push({ role, content, messageId });
+            }
+
+            displayPageContext(pageContext) {
+                const pagesList = document.getElementById('pagesList');
+                document.getElementById('pageCount').textContent = pageContext.pages.length;
+
+                if (pageContext.pages.length === 0) {
+                    pagesList.innerHTML = '<p style="color: #999; font-size: 0.9em;">暂无页面</p>';
+                    return;
+                }
+
+                pagesList.innerHTML = pageContext.pages.map((page, idx) => `
+                    <div class="page-item">
+                        <strong>${idx + 1}. ${page.title}</strong>
+                        <code>${page.url.substring(0, 30)}${page.url.length > 30 ? '...' : ''}</code>
+                        ${page.elements && page.elements.length > 0 ? `
+                            <div class="elements-list">
+                                ${page.elements.slice(0, 3).map(elem =>
+                                    `<div class="element-item">${elem.label || elem.type}</div>`
+                                ).join('')}
+                                ${page.elements.length > 3 ? `<div style="padding: 6px; color: #999;">+${page.elements.length - 3} 更多</div>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+
+            async saveAsTestcase(messageId) {
+                const testCaseName = prompt('输入测试用例名称 (如: 登录功能测试):');
+                if (!testCaseName) return;
+
+                try {
+                    const result = await this.chatService.saveDslAsTestCase(messageId, this.projectId, testCaseName);
+                    alert(`✅ 成功! 已保存测试用例:\n${result.testCaseId}`);
+                } catch (error) {
+                    alert('❌ 保存失败: ' + error.message);
+                }
+            }
+
+            async checkDsl(messageId) {
+                try {
+                    const result = await this.chatService.checkMessageHasDsl(messageId);
+                    alert(result.hasDsl ? '✅ 消息中包含可保存的DSL' : '⚠️ 消息中不包含DSL');
+                } catch (error) {
+                    alert('❌ 检查失败: ' + error.message);
+                }
+            }
+
+            async autoSaveTestcases() {
+                try {
+                    const result = await this.chatService.autoSaveTestcases(this.sessionId, this.projectId);
+                    alert(`✅ 已保存 ${result.savedCount} 个测试用例`);
+                } catch (error) {
+                    alert('❌ 保存失败: ' + error.message);
+                }
+            }
+
+            clearMessages() {
+                if (confirm('确定要清空所有消息吗？')) {
+                    document.getElementById('messagesArea').innerHTML = '';
+                    this.messages = [];
+                    document.getElementById('msgCount').textContent = '0';
+                }
+            }
+
+            updateStats() {
+                document.getElementById('msgCount').textContent = this.messages.length;
+            }
+        }
+
+        // 启动应用
+        const app = new ChatUIApp();
+    </script>
+</body>
+</html>

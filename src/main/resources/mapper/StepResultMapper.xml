@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.llm.testplatform.mapper.StepResultMapper">
+
+    <select id="findById" resultType="StepResult">
+        SELECT id, run_id, step_id, step_index, type, description, status, error, error_type,
+               input, output, assertions_passed, total_assertions, actual_duration_ms, timing_ms, created_at
+        FROM step_results
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByRunId" resultType="StepResult">
+        SELECT id, run_id, step_id, step_index, type, description, status, error, error_type,
+               input, output, assertions_passed, total_assertions, actual_duration_ms, timing_ms, created_at
+        FROM step_results
+        WHERE run_id = #{runId}
+        ORDER BY step_index ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO step_results (id, run_id, step_id, step_index, type, description, status, error, error_type,
+                                 input, output, assertions_passed, total_assertions, actual_duration_ms, timing_ms, created_at)
+        VALUES (#{id}, #{runId}, #{stepId}, #{stepIndex}, #{type}, #{description}, #{status}, #{error}, #{errorType},
+                CONVERT(#{input, jdbcType=VARCHAR} USING utf8mb4), CONVERT(#{output, jdbcType=VARCHAR} USING utf8mb4), #{assertionsPassed}, #{totalAssertions}, #{actualDurationMs}, #{timingMs}, #{createdAt})
+    </insert>
+
+    <update id="update">
+        UPDATE step_results
+        SET run_id = #{runId}, step_id = #{stepId}, step_index = #{stepIndex}, type = #{type},
+            description = #{description}, status = #{status}, error = #{error}, error_type = #{errorType},
+            input = CONVERT(#{input, jdbcType=VARCHAR} USING utf8mb4), output = CONVERT(#{output, jdbcType=VARCHAR} USING utf8mb4), assertions_passed = #{assertionsPassed},
+            total_assertions = #{totalAssertions}, actual_duration_ms = #{actualDurationMs}, timing_ms = #{timingMs}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM step_results
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

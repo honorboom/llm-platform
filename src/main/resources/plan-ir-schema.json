@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-testplatform.internal/schemas/plan-ir/v1",
+  "title": "Plan IR v1",
+  "description": "LLM 输出的测试计划中间表示。由确定性编译器转换为 Canonical Test DSL。additionalProperties 全部为 false。",
+  "type": "object",
+  "required": ["ir_version", "snapshot_ref", "intent", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "ir_version": {
+      "const": "1.0"
+    },
+    "snapshot_ref": {
+      "type": "string",
+      "description": "引用的 elements.json 快照 ID"
+    },
+    "intent": {
+      "type": "object",
+      "required": ["summary"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "测试意图的一句话摘要"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 30 },
+          "maxItems": 5
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "description": "测试目标的基础 URL"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 60000
+        }
+      }
+    },
+    "data_profile": {
+      "type": "object",
+      "description": "凭证引用映射（key=参数名, value=cred.xxx 形式的引用）",
+      "additionalProperties": { "type": "string" }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["action"],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": ["navigate", "fill", "click", "select", "hover", "press", "wait", "screenshot"]
+          },
+          "element_ref": {
+            "type": "string",
+            "description": "引用 elements.json 中的 element_id。除 navigate/screenshot/wait 外必填"
+          },
+          "value": {
+            "type": "string",
+            "description": "fill 的输入值 / select 的选项值 / navigate 的 URL / press 的按键"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "fallback_selector": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "reason", "fragile"],
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "仅当 elements.json 无合适元素时使用的原始选择器"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 10,
+                "description": "必须说明为何无法用 element_ref"
+              },
+              "fragile": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["type", "expected"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "url_contains", "url_equals",
+              "element_visible", "element_hidden",
+              "element_text", "element_count"
+            ]
+          },
+          "element_ref": {
+            "type": "string",
+            "description": "引用 elements.json 中的 element_id"
+          },
+          "expected": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "integer" },
+              { "type": "boolean" }
+            ]
+          },
+          "match_mode": {
+            "enum": ["exact", "contains", "regex"]
+          },
+          "operator": {
+            "enum": ["eq", "gt", "lt"]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      }
+    }
+  }
+}

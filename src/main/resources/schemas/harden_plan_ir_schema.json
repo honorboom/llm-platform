@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ir_version", "snapshot_ref", "intent", "steps", "assertions"],
+  "properties": {
+    "ir_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "recording_ref": {
+      "type": "string",
+      "description": "关联的 recording_id"
+    },
+    "snapshot_ref": {
+      "type": "string",
+      "description": "主快照 ID"
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary"],
+      "properties": {
+        "summary": { "type": "string", "maxLength": 200 },
+        "tags": { "type": "array", "items": { "type": "string" }, "maxItems": 5 }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base_url": { "type": "string" },
+        "timeout_ms": { "type": "integer", "minimum": 1000, "maximum": 30000 }
+      }
+    },
+    "data_profile": {
+      "type": "object",
+      "description": "凭证引用映射（key=参数名, value=cred.xxx 形式的引用）",
+      "additionalProperties": { "type": "string" }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["navigate", "fill", "click", "select", "hover", "press", "wait", "wait_for_url", "screenshot"]
+          },
+          "element_ref": { "type": "string", "description": "元素 ID（如 el-001）" },
+          "value": { "type": "string" },
+          "description": { "type": "string" },
+          "fallback_selector": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "reason"],
+            "properties": {
+              "selector": { "type": "string" },
+              "reason": { "type": "string" },
+              "fragile": { "type": "boolean", "const": true }
+            }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["url_contains", "url_equals", "element_visible", "element_hidden", "element_text", "element_count", "api_response"]
+          },
+          "element_ref": { "type": "string" },
+          "expected": {},
+          "match_mode": {
+            "type": "string",
+            "enum": ["exact", "contains", "regex"]
+          },
+          "operator": {
+            "type": "string",
+            "enum": ["gt", "lt", "eq"]
+          },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "boundary_test_variants": {
+      "type": "array",
+      "description": "边界测试变体：针对 fill 步骤的输入字段生成的边界条件测试",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variant_name", "target_step_index", "boundary_value", "boundary_type", "expected_behavior"],
+        "properties": {
+          "variant_name": {
+            "type": "string",
+            "description": "变体名称，如 empty_username、xss_password"
+          },
+          "target_step_index": {
+            "type": "integer",
+            "description": "要替换值的步骤序号（从 0 开始，对应 steps 数组下标）",
+            "minimum": 0
+          },
+          "boundary_value": {
+            "type": "string",
+            "description": "替换后的输入值"
+          },
+          "boundary_type": {
+            "type": "string",
+            "enum": ["empty", "long_string", "special_chars", "xss", "sql_injection", "invalid_format", "boundary_number", "unicode"],
+            "description": "边界条件分类"
+          },
+          "expected_behavior": {
+            "type": "string",
+            "enum": ["error", "validation_fail", "reject", "sanitize", "truncate"],
+            "description": "预期系统行为"
+          },
+          "expected_message": {
+            "type": "string",
+            "description": "预期的错误提示文本（可选）"
+          }
+        }
+      }
+    }
+  }
+}

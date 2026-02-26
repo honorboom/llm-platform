@@ -1,0 +1,134 @@
+spring:
+  application:
+    name: llm-test-platform
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # 数据库配置（MySQL）
+  datasource:
+    url: jdbc:mysql://localhost:3306/test_platform?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true
+    username: root
+    password: 757888
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    initialization-mode: never
+
+  # MyBatis 配置
+  mybatis:
+    mapper-locations: classpath:mapper/*.xml
+    type-aliases-package: com.llm.testplatform.model
+    configuration:
+      map-underscore-to-camel-case: true
+      cache-enabled: false
+      log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+  # Redis 配置（本地）
+  redis:
+    host: localhost
+    port: 6379
+
+  # Thymeleaf 配置
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+
+# 服务器配置
+server:
+  port: 8081
+  servlet:
+    context-path: /
+
+# LLM 配置
+llm:
+  api-key: ${ANTHROPIC_AUTH_TOKEN:}
+  base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
+  model: claude-opus-4-6
+  max-tokens: 16384
+
+# Playwright 配置
+playwright:
+  enabled: true
+  # 浏览器配置
+  browser-type: chromium  # chromium, firefox, webkit
+  headless: false
+  timeout: 30000  # 毫秒
+  navigation-timeout: 30000
+
+  # 视口配置
+  viewport-width: 1920
+  viewport-height: 1080
+  device-name: Desktop
+
+  # 网络配置
+  user-agent: null  # 自定义 user-agent，null 则使用默认
+  accept-insecure-certs: false
+  http-proxy: null  # HTTP 代理地址
+
+  # 性能和资源
+  record-video: false
+  record-video-dir: ./test-results/videos
+  record-trace: true
+  record-trace-dir: ./test-results/traces
+  screenshot-scale: 1
+
+  # 页面采集相关
+  collect-page-metrics: true
+  capture-network-har: true
+  har-dir: ./test-results/har
+  capture-console: true
+  capture-network-log: true
+
+  # 页面快照采集
+  enable-page-snapshot: true
+  snapshot-timeout-ms: 5000
+  max-page-data-size-kb: 2048  # 单个快照最大 2MB
+
+  # 重试和等待配置
+  max-retries: 3
+  retry-delay: 1000  # 毫秒
+  wait-for-navigation-timeout: 30000
+
+  # 语言和地区
+  locale: zh-CN
+  timezone: Asia/Shanghai
+  geolocation: null  # 格式: "lat,lon"
+
+  # 存储路径
+  artifact-base-dir: ./test-results/artifacts
+  snapshot-dir: ./test-results/snapshots
+  upload-dir: ./test-results/uploads
+
+  # 初始化配置
+  initialize-on-startup: false  # 是否在应用启动时初始化 Playwright
+
+# Node.js 快照采集器配置
+snapshot-collector:
+  script-path: tools/snapshot-collector/dist/index.js
+  node-path: node
+  timeout-ms: 120000
+  output-base-dir: ./test-results/node-snapshots
+
+# Worker 配置
+worker:
+  enabled: true
+  poll-interval: 5000
+
+# 工件配置
+artifact:
+  base-path: /data/artifacts
+
+# 日志配置
+logging:
+  level:
+    com.llm.testplatform: DEBUG
+    com.llm.testplatform.executor: DEBUG
+    com.llm.testplatform.service: DEBUG
+    org.springframework.web: INFO
+    org.mybatis: DEBUG
+    org.apache.ibatis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

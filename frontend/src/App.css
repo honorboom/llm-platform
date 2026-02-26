@@ -1,0 +1,13 @@
+#root {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.ant-layout {
+  height: 100%;
+}
+
+.ant-layout-content {
+  padding: 0;
+  background-color: #ffffff;
+}

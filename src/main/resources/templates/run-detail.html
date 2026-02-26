@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'运行详情 - ' + ${run.id}">运行详情</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .detail-section {
+            background: #fff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .info-value {
+            color: #333;
+            margin-top: 5px;
+            font-size: 16px;
+        }
+        .status-label {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        .status-queued { background: #fff3e0; color: #ff9800; }
+        .status-running { background: #e3f2fd; color: #2196f3; }
+        .status-done { background: #e8f5e9; color: #4caf50; }
+        .status-error { background: #ffebee; color: #f44336; }
+        .result-pass { background: #e8f5e9; color: #4caf50; }
+        .result-fail { background: #ffebee; color: #f44336; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f0f0f0;
+            font-weight: 600;
+        }
+        a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>运行详情</h1>
+
+        <div class="detail-section">
+            <h2>基本信息</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">运行 ID</div>
+                    <div class="info-value" th:text="${run.id}">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">项目 ID</div>
+                    <div class="info-value" th:text="${run.projectId}">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">状态</div>
+                    <div class="info-value">
+                        <span class="status-label" th:class="'status-' + ${run.status.toString().toLowerCase()}"
+                              th:text="${run.status}">-</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">结果</div>
+                    <div class="info-value">
+                        <span th:if="${run.result != null}"
+                              th:class="'result-' + ${run.result.toString().toLowerCase()}"
+                              th:text="${run.result}">-</span>
+                        <span th:if="${run.result == null}">进行中</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">创建时间</div>
+                    <div class="info-value" th:text="${run.createdAt}">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">开始时间</div>
+                    <div class="info-value" th:text="${run.startedAt}">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2>步骤执行结果</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>步骤 ID</th>
+                        <th>状态</th>
+                        <th>耗时 (ms)</th>
+                        <th>通过断言数</th>
+                        <th>错误信息</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="step : ${steps}">
+                        <td th:text="${step.stepId}">-</td>
+                        <td th:text="${step.status}">-</td>
+                        <td th:text="${step.timingMs}">-</td>
+                        <td th:text="${step.assertionsPassed}">-</td>
+                        <td th:text="${step.error}">-</td>
+                    </tr>
+                    <tr th:if="${steps.isEmpty()}">
+                        <td colspan="5" style="text-align: center; color: #999;">暂无步骤结果</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="detail-section">
+            <h2>执行摘要</h2>
+            <pre th:if="${run.summaryJson != null}" th:text="${run.summaryJson}"></pre>
+            <p th:if="${run.summaryJson == null}" style="color: #999;">暂无摘要</p>
+        </div>
+
+        <div class="detail-section">
+            <a href="/ui/runs">← 返回运行列表</a>
+        </div>
+    </div>
+</body>
+</html>
