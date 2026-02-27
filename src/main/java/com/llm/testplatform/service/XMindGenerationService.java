@@ -267,6 +267,35 @@ public class XMindGenerationService {
         }
     }
 
+    /**
+     * 从需求文档生成 XMind（功能测试用例树）
+     */
+    public XMindTask generateFromRequirement(String projectId, String documentText,
+                                              String originalFilename, XMindConfig config) {
+        XMindTask task = createTask(projectId, "REQUIREMENT", null, null, null, config);
+        task.setCustomRequirements(originalFilename != null
+                ? "文档: " + originalFilename + (config != null && config.getCustomRequirements() != null
+                    ? "\n" + config.getCustomRequirements() : "")
+                : task.getCustomRequirements());
+
+        try {
+            if (documentText == null || documentText.trim().isEmpty()) {
+                return markFailed(task, "需求文档内容为空");
+            }
+
+            String projectName = "测试项目";
+            String systemPrompt = buildSystemPrompt(projectName, 1, "REQUIREMENT");
+            String userMessage = buildRequirementUserMessage(documentText, config);
+
+            String treeJson = callLlm(systemPrompt, userMessage, Collections.emptyList());
+            return completeTask(task, treeJson, systemPrompt + userMessage);
+
+        } catch (Exception e) {
+            log.error("需求文档模式 XMind 生成失败: taskId={}", task.getId(), e);
+            return markFailed(task, e.getMessage());
+        }
+    }
+
     // ════════════════ Prompt 构建 ════════════════
 
     private String buildSystemPrompt(String projectName, int pageCount, String mode) {
@@ -295,6 +324,16 @@ public class XMindGenerationService {
         sb.append(buildRecordingSection(recordings, config));
         sb.append(buildConfigSection(config));
 
+        return sb.toString();
+    }
+
+    private String buildRequirementUserMessage(String documentText, XMindConfig config) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("## 任务\n");
+        sb.append("请根据以下需求文档内容生成**功能测试用例树**。\n\n");
+        sb.append("## 需求文档内容\n");
+        sb.append(documentText).append("\n\n");
+        sb.append(buildConfigSection(config));
         return sb.toString();
     }
 

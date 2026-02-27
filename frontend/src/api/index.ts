@@ -235,6 +235,9 @@ export const recordingApi = {
 
 // ===================== 页面快照 API =====================
 export const snapshotApi = {
+  // 查询所有快照列表
+  getAll: () => api.get<PageSnapshot[]>('/snapshots/list'),
+
   // 采集页面快照
   capture: (runId: string, projectId: string, sessionId?: string) =>
     api.post<PageSnapshot>('/snapshots/capture', { runId, projectId, sessionId }),
@@ -348,6 +351,22 @@ export const xmindApi = {
 
   // 删除任务
   deleteTask: (taskId: string) => api.delete(`/xmind/tasks/${taskId}`),
+
+  // 需求文档上传生成
+  generateFromDocument: (file: File, projectId: string, config?: {
+    depth?: number; scenarioTypes?: string[]; customRequirements?: string
+  }) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('projectId', projectId)
+    if (config?.depth) formData.append('depth', String(config.depth))
+    if (config?.scenarioTypes) formData.append('scenarioTypes', config.scenarioTypes.join(','))
+    if (config?.customRequirements) formData.append('customRequirements', config.customRequirements)
+    return api.post('/xmind/generate-from-document', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 300000,
+    })
+  },
 }
 
 export default api

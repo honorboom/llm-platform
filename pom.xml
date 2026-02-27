@@ -96,6 +96,20 @@
             <version>${json-schema-validator.version}</version>
         </dependency>
 
+        <!-- Apache POI - Word 文档解析 -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.5</version>
+        </dependency>
+
+        <!-- Apache PDFBox - PDF 文档解析 -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+
         <dependency>
             <groupId>io.github.cdimascio</groupId>
             <artifactId>dotenv-java</artifactId>
@@ -133,6 +147,7 @@
                     <include>**/*.properties</include>
                     <include>**/*.html</include>
                     <include>**/*.json</include>
+                    <include>**/*.txt</include>
                     <include>**/*.sql</include>
                 </includes>
             </resource>

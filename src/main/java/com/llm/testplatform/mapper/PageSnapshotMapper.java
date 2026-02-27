@@ -63,4 +63,7 @@ public interface PageSnapshotMapper {
 
     @Select("SELECT COUNT(*) FROM page_snapshots WHERE session_id = #{sessionId}")
     int countBySessionId(String sessionId);
+
+    @Select("SELECT * FROM page_snapshots WHERE is_latest = true ORDER BY created_at DESC")
+    List<PageSnapshot> findAll();
 }

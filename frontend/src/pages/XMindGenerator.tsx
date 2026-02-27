@@ -1,19 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import {
   Card, Button, Select, Radio, Input, Checkbox, Space, message, Spin,
-  Table, Tag, Tooltip, Divider, Row, Col, Alert,
+  Table, Tag, Tooltip, Row, Col, Upload,
 } from 'antd'
 import {
   DownloadOutlined, ThunderboltOutlined, DeleteOutlined,
-  FileTextOutlined, ReloadOutlined,
+  FileTextOutlined, ReloadOutlined, UploadOutlined, InboxOutlined,
 } from '@ant-design/icons'
 import { xmindApi, projectApi, snapshotApi, recordingApi } from '../api/index.ts'
 import { XMindPreview } from '../components/XMindPreview.tsx'
 import type { XMindTask, XMindTree, PageSnapshot, Recording, Project } from '../types/index.ts'
 
 const { TextArea } = Input
+const { Dragger } = Upload
 
-type SourceType = 'SNAPSHOT' | 'RECORDING' | 'BATCH' | 'COMBINED'
+type SourceType = 'SNAPSHOT' | 'RECORDING' | 'BATCH' | 'COMBINED' | 'REQUIREMENT'
 
 export const XMindGenerator: React.FC = () => {
   // 项目
@@ -27,6 +28,7 @@ export const XMindGenerator: React.FC = () => {
   const [selectedSnapshotIds, setSelectedSnapshotIds] = useState<string[]>([])
   const [selectedRecordingIds, setSelectedRecordingIds] = useState<string[]>([])
   const [batchUrls, setBatchUrls] = useState('')
+  const [uploadFile, setUploadFile] = useState<File | null>(null)
 
   // 配置
   const [depth, setDepth] = useState(4)
@@ -140,7 +142,7 @@ export const XMindGenerator: React.FC = () => {
           })
           break
 
-        case 'BATCH':
+        case 'BATCH': {
           const urls = batchUrls.split('\n').map(u => u.trim()).filter(u => u)
           if (urls.length === 0) {
             message.warning('请输入至少一个 URL')
@@ -153,6 +155,7 @@ export const XMindGenerator: React.FC = () => {
             config,
           })
           break
+        }
 
         case 'COMBINED':
           res = await xmindApi.generate({
@@ -162,6 +165,15 @@ export const XMindGenerator: React.FC = () => {
             recordingIds: selectedRecordingIds.length > 0 ? selectedRecordingIds : undefined,
             config,
           })
+          break
+
+        case 'REQUIREMENT':
+          if (!uploadFile) {
+            message.warning('请上传需求文档')
+            setGenerating(false)
+            return
+          }
+          res = await xmindApi.generateFromDocument(uploadFile, selectedProject, config)
           break
       }
 
@@ -240,6 +252,7 @@ export const XMindGenerator: React.FC = () => {
           RECORDING: { color: 'green', text: '录制' },
           BATCH: { color: 'purple', text: '批量' },
           COMBINED: { color: 'orange', text: '融合' },
+          REQUIREMENT: { color: 'cyan', text: '需求文档' },
         }
         const item = map[v] || { color: 'default', text: v }
         return <Tag color={item.color}>{item.text}</Tag>
@@ -319,6 +332,7 @@ export const XMindGenerator: React.FC = () => {
               <Radio.Button value="RECORDING">录制</Radio.Button>
               <Radio.Button value="BATCH">批量 URL</Radio.Button>
               <Radio.Button value="COMBINED">综合</Radio.Button>
+              <Radio.Button value="REQUIREMENT">需求文档</Radio.Button>
             </Radio.Group>
 
             {(sourceType === 'SNAPSHOT' || sourceType === 'COMBINED') && (
@@ -372,6 +386,41 @@ export const XMindGenerator: React.FC = () => {
                   value={batchUrls}
                   onChange={e => setBatchUrls(e.target.value)}
                 />
+              </div>
+            )}
+
+            {sourceType === 'REQUIREMENT' && (
+              <div>
+                <Dragger
+                  accept=".docx,.pdf,.md,.txt"
+                  maxCount={1}
+                  beforeUpload={(file) => {
+                    const isValid = /\.(docx|pdf|md|txt)$/i.test(file.name)
+                    if (!isValid) {
+                      message.error('仅支持 .docx、.pdf、.md、.txt 格式')
+                      return Upload.LIST_IGNORE
+                    }
+                    if (file.size > 10 * 1024 * 1024) {
+                      message.error('文件大小不能超过 10MB')
+                      return Upload.LIST_IGNORE
+                    }
+                    setUploadFile(file)
+                    return false // 阻止自动上传
+                  }}
+                  onRemove={() => { setUploadFile(null) }}
+                  fileList={uploadFile ? [{
+                    uid: '-1',
+                    name: uploadFile.name,
+                    status: 'done',
+                    size: uploadFile.size,
+                  }] : []}
+                >
+                  <p className="ant-upload-drag-icon">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text">点击或拖拽上传需求文档</p>
+                  <p className="ant-upload-hint">支持 .docx、.pdf、.md、.txt 格式，最大 10MB</p>
+                </Dragger>
               </div>
             )}
           </Card>

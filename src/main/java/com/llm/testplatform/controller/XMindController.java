@@ -1,10 +1,12 @@
 package com.llm.testplatform.controller;
 
 import com.llm.testplatform.dto.XMindBatchRequest;
+import com.llm.testplatform.dto.XMindConfig;
 import com.llm.testplatform.dto.XMindGenerateRequest;
 import com.llm.testplatform.dto.XMindTaskResponse;
 import com.llm.testplatform.mapper.XMindTaskMapper;
 import com.llm.testplatform.model.XMindTask;
+import com.llm.testplatform.service.DocumentParserService;
 import com.llm.testplatform.service.XMindGenerationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
@@ -14,9 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,11 +35,14 @@ public class XMindController {
 
     private final XMindGenerationService xMindGenerationService;
     private final XMindTaskMapper xMindTaskMapper;
+    private final DocumentParserService documentParserService;
 
     public XMindController(XMindGenerationService xMindGenerationService,
-                           XMindTaskMapper xMindTaskMapper) {
+                           XMindTaskMapper xMindTaskMapper,
+                           DocumentParserService documentParserService) {
         this.xMindGenerationService = xMindGenerationService;
         this.xMindTaskMapper = xMindTaskMapper;
+        this.documentParserService = documentParserService;
     }
 
     /**
@@ -104,6 +111,42 @@ public class XMindController {
             return ResponseEntity.ok(XMindTaskResponse.from(task));
         } catch (Exception e) {
             log.error("XMind 批量生成失败", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    /**
+     * 需求文档上传生成 XMind
+     */
+    @PostMapping("/generate-from-document")
+    public ResponseEntity<?> generateFromDocument(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("projectId") String projectId,
+            @RequestParam(value = "depth", defaultValue = "4") Integer depth,
+            @RequestParam(value = "scenarioTypes", defaultValue = "positive,negative,boundary") String scenarioTypes,
+            @RequestParam(value = "customRequirements", required = false) String customRequirements) {
+        try {
+            if (projectId == null || projectId.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("error", "projectId 不能为空"));
+            }
+
+            // 解析文档
+            String documentText = documentParserService.parseDocument(file);
+
+            // 构建配置
+            XMindConfig config = XMindConfig.builder()
+                    .depth(depth)
+                    .scenarioTypes(Arrays.asList(scenarioTypes.split(",")))
+                    .customRequirements(customRequirements)
+                    .build();
+
+            // 生成
+            XMindTask task = xMindGenerationService.generateFromRequirement(
+                    projectId, documentText, file.getOriginalFilename(), config);
+            return ResponseEntity.ok(XMindTaskResponse.from(task));
+        } catch (Exception e) {
+            log.error("XMind 需求文档生成失败", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", e.getMessage()));
         }

@@ -49,6 +49,14 @@ public class PageSnapshotController {
     }
 
     /**
+     * 查询所有快照列表
+     */
+    @GetMapping("/list")
+    public List<PageSnapshot> getAllSnapshots() {
+        return pageSnapshotService.getAllSnapshots();
+    }
+
+    /**
      * 查询快照信息
      *
      * @param snapshotId 快照 ID

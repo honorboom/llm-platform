@@ -486,7 +486,7 @@ export interface HardenResult {
 export interface XMindTask {
   taskId: string
   projectId: string
-  sourceType: 'SNAPSHOT' | 'RECORDING' | 'BATCH' | 'COMBINED'
+  sourceType: 'SNAPSHOT' | 'RECORDING' | 'BATCH' | 'COMBINED' | 'REQUIREMENT'
   status: 'PENDING' | 'GENERATING' | 'COMPLETED' | 'FAILED'
   totalModules?: number
   totalCases?: number

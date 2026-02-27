@@ -20,6 +20,7 @@ import {
   ReloadOutlined,
   CopyOutlined,
   DownloadOutlined,
+  ArrowLeftOutlined,
 } from '@ant-design/icons'
 import { snapshotApi } from '../../api'
 import { PageSnapshot, SnapshotSummary, InteractiveElement } from '../../types'
@@ -186,6 +187,12 @@ export const SnapshotDetail: React.FC<SnapshotDetailProps> = ({
         title={`页面快照 - ${snapshot.title || snapshot.url}`}
         extra={
           <Space>
+            <Button
+              icon={<ArrowLeftOutlined />}
+              onClick={onClose}
+            >
+              返回列表
+            </Button>
             <Button
               type="primary"
               onClick={() => onCompare?.(snapshotId, projectId, snapshot.url)}

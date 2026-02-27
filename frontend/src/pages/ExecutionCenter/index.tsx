@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import { Empty } from 'antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { SnapshotDetail } from './SnapshotDetail'
 import { SnapshotCompare } from './SnapshotCompare'
+import { SnapshotList } from './SnapshotList'
 import { ExecutionReport } from './ExecutionReport'
 
 export const ExecutionCenter: React.FC = () => {
@@ -12,6 +12,7 @@ export const ExecutionCenter: React.FC = () => {
   const [compareSnapshots, setCompareSnapshots] = useState<{
     snapshotId?: string
     snapshotId1?: string
+    snapshotId2?: string
     projectId?: string
     url?: string
   }>({})
@@ -30,7 +31,12 @@ export const ExecutionCenter: React.FC = () => {
   }
 
   const handleCloseSnapshots = () => {
-    navigate('/execution-center')
+    setCompareSnapshots({})
+    navigate('/execution-center/snapshots')
+  }
+
+  const handleBackToList = () => {
+    setCompareSnapshots({})
   }
 
   // 根据当前路由渲染对应内容
@@ -48,11 +54,18 @@ export const ExecutionCenter: React.FC = () => {
           <SnapshotDetail
             snapshotId={compareSnapshots.snapshotId}
             projectId={compareSnapshots.projectId}
-            onClose={handleCloseSnapshots}
+            onClose={handleBackToList}
             onCompare={handleOpenComparison}
           />
         ) : (
-          <Empty description="请先从报告中选择一个快照查看详情" />
+          <SnapshotList
+            onViewDetail={(snapshotId, projectId, url) => {
+              setCompareSnapshots({ snapshotId, projectId, url })
+            }}
+            onCompare={(snapshotId, projectId, url) => {
+              handleOpenComparison(snapshotId, projectId, url)
+            }}
+          />
         )
       )}
 

@@ -282,6 +282,13 @@ public class PageSnapshotService {
     }
 
     /**
+     * 查询所有最新快照
+     */
+    public List<PageSnapshot> getAllSnapshots() {
+        return pageSnapshotMapper.findAll();
+    }
+
+    /**
      * 从数据库查询快照
      */
     public PageSnapshot getSnapshotById(String snapshotId) {
